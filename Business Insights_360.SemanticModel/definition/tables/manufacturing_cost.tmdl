@@ -1,0 +1,43 @@
+table manufacturing_cost
+	lineageTag: 22647ebf-beef-4b35-83e7-efe8988b2d31
+
+	column product_code
+		dataType: string
+		lineageTag: 18891cfa-f7ff-4883-8e7f-2d69d621693e
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_year
+		dataType: string
+		lineageTag: ce3e4a52-d11a-406d-8485-a898e0ba130c
+		summarizeBy: none
+		sourceColumn: cost_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column manufacturing_cost
+		dataType: double
+		formatString: 0.00
+		lineageTag: c1732788-8e30-4789-af6d-1bb89a7ec447
+		summarizeBy: sum
+		sourceColumn: manufacturing_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	partition manufacturing_cost = m
+		mode: import
+		queryGroup: 'Supporting facts'
+		source =
+				let
+				    Source = MySQL.Database("localhost", "gdb056", [ReturnSingleDatabase=true]),
+				    gdb056_manufacturing_cost = Source{[Schema="gdb056",Item="manufacturing_cost"]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(gdb056_manufacturing_cost,{{"cost_year", "cost_year"}, {"manufacturing_cost", "manufacturing_cost"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

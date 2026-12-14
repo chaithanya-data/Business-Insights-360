@@ -1,0 +1,74 @@
+table marketshare
+	lineageTag: 17c57094-768f-4296-aa65-1ec31a98847b
+
+	column sub_zone
+		dataType: string
+		lineageTag: 721a3303-7d79-410b-9673-26bdfef5bf06
+		summarizeBy: none
+		sourceColumn: sub_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: af84cb4b-22e3-4a7e-b0e5-1a15fd42c991
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column fy
+		dataType: string
+		lineageTag: 1b3fd9ea-6d28-40c1-8fef-1ecd5e45432f
+		summarizeBy: none
+		sourceColumn: fy
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_market_sales_$
+		dataType: double
+		lineageTag: e8a36e00-d915-4321-af1e-b9562dea1564
+		summarizeBy: sum
+		sourceColumn: total_market_sales_$
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Manufacturer
+		dataType: string
+		lineageTag: a1102a7b-8f7e-4d59-9940-10fe4e99b6af
+		summarizeBy: none
+		sourceColumn: Manufacturer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales_$
+		dataType: double
+		lineageTag: e5a18079-1ba3-4502-b3bd-fbcddc6b12ea
+		summarizeBy: sum
+		sourceColumn: Sales_$
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition marketshare = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dell2\OneDrive\Desktop\CB Power BI\Updated Files -2026 data\marketshare-v2025.xlsx"), null, true),
+				    marketshare_Table = Source{[Item="marketshare",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(marketshare_Table,{{"sub_zone", type text}, {"category", type text}, {"fy_desc", Int64.Type}, {"total_market_sales_$", type number}, {"atliq_sales_$", type number}, {"dale_sales_$", type number}, {"innovo_sales_$", type number}, {"pacer_sales_$", type number}, {"bp_sales_$", type number}, {"others_sales_$", type number}}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Changed Type", {"sub_zone", "category", "fy_desc", "total_market_sales_$"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Manufacturer"}, {"Value", "Sales_$"}}),
+				    #"Extracted Text Before Delimiter" = Table.TransformColumns(#"Renamed Columns", {{"Manufacturer", each Text.BeforeDelimiter(_, "_"), type text}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Extracted Text Before Delimiter",{{"fy_desc", type text}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type1",{{"fy_desc", "fy"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

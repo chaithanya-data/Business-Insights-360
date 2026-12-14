@@ -1,0 +1,42 @@
+table dim_market
+	lineageTag: b83af201-1372-402a-9978-4f6c8e0300a9
+
+	column market
+		dataType: string
+		lineageTag: b05ff098-2d0e-4d80-8e3e-8fe1459b37ff
+		summarizeBy: none
+		sourceColumn: market
+
+		annotation SummarizationSetBy = Automatic
+
+	column sub_zone
+		dataType: string
+		lineageTag: e2057641-00c0-4da1-87d7-2af567cb1747
+		summarizeBy: none
+		sourceColumn: sub_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: add7d0d0-46e7-4b55-a7ec-1b18b15f150d
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_market = m
+		mode: import
+		queryGroup: dim
+		source =
+				let
+				    Source = MySQL.Database("localhost", "gdb041", [ReturnSingleDatabase=true]),
+				    gdb041_dim_market = Source{[Schema="gdb041",Item="dim_market"]}[Data],
+				    #"Replaced Value" = Table.ReplaceValue(gdb041_dim_market,"nan","NA",Replacer.ReplaceText,{"sub_zone", "region"})
+				in
+				    #"Replaced Value"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,27 @@
+table 'Target Gap Tolerance'
+	lineageTag: d1247f90-1d1d-46de-b81a-4ead714600e9
+
+	measure 'Target Gap Tolerance Value' = SELECTEDVALUE('Target Gap Tolerance'[Target Gap Tolerance])
+		lineageTag: a2922fbd-c18f-4d4d-8284-c2ce9684709f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Target Gap Tolerance'
+		formatString: 0%;-0%;0%
+		lineageTag: 32b8f089-fda5-4c02-af28-a3173feacdda
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Target Gap Tolerance' = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.2, 0.01)
+
+	annotation PBI_Id = f6d5bc0b3e514bce9edefaf22ba10d7f
+

@@ -1,0 +1,39 @@
+expression remaining_forecast =
+		let
+		    Source = fact_forecast_monthly,
+		    #"Filtered Rows" = Table.SelectRows(Source, each ([date]) > #"Last sales Month")
+		in
+		    #"Filtered Rows"
+	lineageTag: 3e826e80-bd13-4148-b457-ecc87229f699
+	queryGroup: 'Supporting facts'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression gross_price =
+		let
+		    Source = MySQL.Database("localhost", "gdb056", [ReturnSingleDatabase=true]),
+		    gdb056_gross_price = Source{[Schema="gdb056",Item="gross_price"]}[Data]
+		in
+		    gdb056_gross_price
+	lineageTag: ef5a9a47-602e-4ef8-a26c-e82bea4ffdc1
+	queryGroup: 'Supporting facts'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression pre_invoice_deductions =
+		let
+		    Source = MySQL.Database("localhost", "gdb056", [ReturnSingleDatabase=true]),
+		    gdb056_pre_invoice_deductions = Source{[Schema="gdb056",Item="pre_invoice_deductions"]}[Data]
+		in
+		    gdb056_pre_invoice_deductions
+	lineageTag: d350f65d-c1a0-492e-ad55-d31b474b894c
+	queryGroup: 'Supporting facts'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

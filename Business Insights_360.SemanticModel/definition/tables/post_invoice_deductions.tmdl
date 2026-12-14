@@ -1,0 +1,64 @@
+table post_invoice_deductions
+	lineageTag: 34cc33e9-5425-4ba3-8f00-0005b27ecbe7
+
+	column customer_code
+		dataType: string
+		lineageTag: eb61f393-96f4-4abe-a212-c9324520ef77
+		summarizeBy: none
+		sourceColumn: customer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_code
+		dataType: string
+		lineageTag: 115e4005-c3ed-4831-acfa-89d9c755add3
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 87d20d92-f6f0-4083-9179-7eaac8bc684c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column discounts_pct
+		dataType: double
+		lineageTag: d87c4c04-06d5-4ecb-b16d-b65bfb868fc3
+		summarizeBy: sum
+		sourceColumn: discounts_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column other_deductions_pct
+		dataType: double
+		lineageTag: a952a853-fadb-44a6-87ff-86793efb1462
+		summarizeBy: sum
+		sourceColumn: other_deductions_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition post_invoice_deductions = m
+		mode: import
+		queryGroup: 'Supporting facts'
+		source =
+				let
+				    Source = MySQL.Database("localhost", "gdb056", [ReturnSingleDatabase=true]),
+				    gdb056_post_invoice_deductions = Source{[Schema="gdb056",Item="post_invoice_deductions"]}[Data]
+				in
+				    gdb056_post_invoice_deductions
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

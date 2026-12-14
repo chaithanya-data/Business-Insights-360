@@ -1,0 +1,28 @@
+table fiscal_year
+	lineageTag: 2bc1c56f-b71a-4dde-b086-7f2818245fde
+
+	column fiscal_year
+		lineageTag: 9840d794-2038-496d-892e-713a3ec9b581
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: dim_date[fiscal_year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column fy_des =
+			
+			Var MAXDATE=CALCULATE(
+			    MAX(fiscal_year[fiscal_year]),ALL(fiscal_year[fiscal_year]))
+			    RETURN
+			    if(fiscal_year[fiscal_year]=MAXDATE,MAXDATE&"Est",fiscal_year[fiscal_year])
+		lineageTag: fb68c7bd-b246-42d8-bf0d-428986830958
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fiscal_year = calculated
+		mode: import
+		source = ALLNOBLANKROW(dim_date[fiscal_year])
+
+	annotation PBI_Id = 4cb9a24456a149c29fd75d9905491a56
+
