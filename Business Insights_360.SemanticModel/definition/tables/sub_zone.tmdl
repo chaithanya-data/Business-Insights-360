@@ -1,0 +1,17 @@
+table sub_zone
+	lineageTag: 810d61fc-b443-48dc-ad58-aed20c0c33de
+
+	column sub_zone
+		lineageTag: 83ccd05b-6800-484c-a3cb-6093543724f6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: dim_market[sub_zone]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sub_zone = calculated
+		mode: import
+		source = ALLNOBLANKROW(dim_market[sub_zone])
+
+	annotation PBI_Id = d4adb974a23d4715aae82982a7165b9c
+

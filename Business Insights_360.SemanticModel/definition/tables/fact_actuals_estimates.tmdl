@@ -1,0 +1,193 @@
+table fact_actuals_estimates
+	lineageTag: bd54c4d1-58fd-434c-8658-bbf8ca367754
+
+	column date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ce9a26fa-c05f-4c00-85a7-5ea71251dc70
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_code
+		dataType: string
+		lineageTag: 83185ab9-45ae-4be8-b533-b555bb4beb9d
+		summarizeBy: none
+		sourceColumn: product_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_code
+		dataType: string
+		lineageTag: a8dd1704-b0b8-451d-aef4-9d6fd85edc1d
+		summarizeBy: none
+		sourceColumn: customer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: f076a7f6-6216-4fbd-a43b-93c8042470a9
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'fiscal _year'
+		dataType: string
+		lineageTag: 64ef9830-4edd-41eb-b742-951ce653b582
+		summarizeBy: none
+		sourceColumn: fiscal _year
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_sales_amount
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d3e6e66d-abc4-422e-99b8-a4fb2cd03751
+		summarizeBy: sum
+		sourceColumn: gross_sales_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_invoice_sales
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 40a19a70-0fd5-4345-9db5-8f49966acad8
+		summarizeBy: sum
+		sourceColumn: net_invoice_sales
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column post_invoice_deductions = ```
+			var res=
+			CALCULATE(
+			    MAX(post_invoice_deductions[discounts_pct]),
+			    RELATEDTABLE(post_invoice_deductions))
+			    RETURN
+			    res*fact_actuals_estimates[net_invoice_sales]
+			    
+			                                      
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: cbc23837-fb94-4d29-aeb8-942ae977dffc
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'post_invoice_other deductions' =
+			var res=
+			CALCULATE(
+			    MAX(post_invoice_deductions[other_deductions_pct]),
+			    RELATEDTABLE(post_invoice_deductions))
+			    RETURN
+			    res*fact_actuals_estimates[net_invoice_sales]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3e67178e-4954-45b1-83cc-d64d314c3164
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Net_sales_amount = ```
+			fact_actuals_estimates[net_invoice_sales]-fact_actuals_estimates[post_invoice_deductions]-fact_actuals_estimates[post_invoice_other deductions] 
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: ac0afb91-8994-42a8-baff-c38759d8dbf8
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_manufacturing_cost = ```
+			VAR res=
+			CALCULATE(
+			    MAX(manufacturing_cost[manufacturing_cost]),RELATEDTABLE(manufacturing_cost))
+			    Return
+			    res * fact_actuals_estimates[quantity]
+			    
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 4aec6984-0d2e-4ca0-998f-31ac3d38fe0b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_cost =
+			VAR res=
+			CALCULATE(
+			    Max(freight_cost[freight_pct]),RELATEDTABLE(freight_cost)) RETURN
+			res * fact_actuals_estimates[Net_sales_amount]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3872a660-dbd4-417b-8d75-16cf39bced2e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column freight_other_cost =
+			VAR res=
+			CALCULATE(
+			    Max(freight_cost[other_cost_pct]),RELATEDTABLE(freight_cost)) RETURN
+			res * fact_actuals_estimates[Net_sales_amount]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: c289ee65-0adb-47a7-a94b-4b438872611f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Advertising_expenses =
+			VAR res=
+			CALCULATE(
+			    Max('Operational expense'[ads_promotions_pct]),RELATEDTABLE('Operational expense')) RETURN
+			res * fact_actuals_estimates[Net_sales_amount]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 89ad9dc4-566d-4f11-a1b3-ff255176d41e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'other_operational expense' =
+			VAR res=
+			CALCULATE(
+			    Max('Operational expense'[other_operational_expense_pct]),RELATEDTABLE('Operational expense')) RETURN
+			res * fact_actuals_estimates[Net_sales_amount]
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: c9db5ba8-4ceb-413e-a610-d2ebaa27641a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_actuals_estimates = m
+		mode: import
+		queryGroup: 'Supporting facts'
+		source =
+				let
+				    Source = Table.Combine({fact_sales_monthly, remaining_forecast}),
+				    #"Added fiscal_year column" = Table.AddColumn(Source, "fiscal year", each Date.Year(Date.AddMonths([date],4))),
+				    #"Filtered Rows" = Table.SelectRows(#"Added fiscal_year column", each true),
+				    #"renamed to fiscal_year" = Table.RenameColumns(#"Filtered Rows",{{"fiscal year", "fiscal _year"}}),
+				    #"Changed type to text" = Table.TransformColumnTypes(#"renamed to fiscal_year",{{"fiscal _year", type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed type to text", {"product_code", "fiscal _year"}, gross_price, {"product_code", "fiscal_year"}, "gross_price", JoinKind.LeftOuter),
+				    #"Expanded gross_price" = Table.ExpandTableColumn(#"Merged Queries", "gross_price", {"gross_price"}, {"gross_price.gross_price"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Expanded gross_price",{{"gross_price.gross_price", Currency.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"gross_price.gross_price", "gross_price"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "actual_gross_price", each [quantity]*[gross_price]),
+				    #"Changed into fixed decimals" = Table.TransformColumnTypes(#"Added Custom",{{"actual_gross_price", Currency.Type}}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Changed into fixed decimals", {"customer_code", "fiscal _year"}, pre_invoice_deductions, {"customer_code", "fiscal_year"}, "pre_invoice_deductions", JoinKind.LeftOuter),
+				    #"Expanded pre_invoice_deductions" = Table.ExpandTableColumn(#"Merged Queries1", "pre_invoice_deductions", {"pre_invoice_discount_pct"}, {"pre_invoice_deductions.pre_invoice_discount_pct"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded pre_invoice_deductions",{{"pre_invoice_deductions.pre_invoice_discount_pct", "pre_invoice_discount_pct"}}),
+				    Discount_percentage = Table.TransformColumnTypes(#"Renamed Columns1",{{"pre_invoice_discount_pct", Percentage.Type}}),
+				    #"Renamed Columns2" = Table.RenameColumns(Discount_percentage,{{"actual_gross_price", "gross_sales_amount"}}),
+				    #"Added pre_invoice_discount" = Table.AddColumn(#"Renamed Columns2", "pre_invoice_discount", each [gross_sales_amount]*[pre_invoice_discount_pct]),
+				    #"changed to fixed decimal" = Table.TransformColumnTypes(#"Added pre_invoice_discount",{{"pre_invoice_discount", Currency.Type}}),
+				    #"Added Custom1" = Table.AddColumn(#"changed to fixed decimal", "net_invoice_sales", each [gross_sales_amount]-[pre_invoice_discount]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom1",{"gross_price", "pre_invoice_discount_pct", "pre_invoice_discount"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
