@@ -1,7 +1,0 @@
-role APAC
-	modelPermission: read
-
-	tablePermission dim_market = [region] == "APAC"
-
-	annotation PBI_Id = 50352539b3da43b2a384dd0ab4e94583
-
